@@ -6,12 +6,14 @@ import {
   StyleSheet,
   Image,
   Alert,
+  KeyboardAvoidingView,
+  Platform,
+  ScrollView,
 } from "react-native";
 import { useState } from "react";
 import { useRouter } from "expo-router";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useUser } from "../context/UserContext";
-
 
 /* 👉 Simple avatar list (random pick) */
 const AVATARS = [
@@ -33,25 +35,21 @@ export default function LoginScreen() {
       return;
     }
 
-    // 👉 Random avatar pick
     const avatar =
       AVATARS[Math.floor(Math.random() * AVATARS.length)];
 
-    // 👉 User object
     const user = {
       id: Date.now().toString(),
       name: name.trim(),
-      avatar: avatar,
+      avatar,
     };
 
     try {
-      // 👉 Save to AsyncStorage (session)
-      await AsyncStorage.setItem("currentUser", JSON.stringify(user));
-
-      // 👉 Save to Context (app-wide access)
+      await AsyncStorage.setItem(
+        "currentUser",
+        JSON.stringify(user)
+      );
       setUser(user);
-
-      // 👉 Go to main app (tabs)
       router.replace("/(tabs)/home");
     } catch (error) {
       console.log(error);
@@ -60,50 +58,59 @@ export default function LoginScreen() {
   };
 
   return (
-    <View style={styles.container}>
-      {/* Avatar Preview */}
-      <View style={styles.avatarWrapper}>
-        <Image
-          source={{
-            uri:
-              AVATARS[
-                Math.floor(Math.random() * AVATARS.length)
-              ],
-          }}
-          style={styles.avatar}
-        />
-      </View>
-
-      {/* Title */}
-      <Text style={styles.title}>Welcome 👋</Text>
-      <Text style={styles.subtitle}>
-        Enter your name to continue
-      </Text>
-
-      {/* Input */}
-      <TextInput
-        placeholder="Your name"
-        value={name}
-        onChangeText={setName}
-        style={styles.input}
-        placeholderTextColor="#9CA3AF"
-      />
-
-      {/* Button */}
-      <TouchableOpacity
-        style={styles.button}
-        onPress={handleLogin}
+    <KeyboardAvoidingView
+      style={{ flex: 1 }}
+      behavior={Platform.OS === "ios" ? "padding" : "height"}
+    >
+      <ScrollView
+        contentContainerStyle={styles.container}
+        keyboardShouldPersistTaps="handled"
       >
-        <Text style={styles.buttonText}>Continue</Text>
-      </TouchableOpacity>
-    </View>
+        {/* Avatar Preview */}
+        <View style={styles.avatarWrapper}>
+          <Image
+            source={{
+              uri:
+                AVATARS[
+                  Math.floor(Math.random() * AVATARS.length)
+                ],
+            }}
+            style={styles.avatar}
+          />
+        </View>
+
+        {/* Title */}
+        <Text style={styles.title}>Welcome 👋</Text>
+        <Text style={styles.subtitle}>
+          Enter your name to continue
+        </Text>
+
+        {/* Input */}
+        <TextInput
+          placeholder="Your name"
+          value={name}
+          onChangeText={setName}
+          style={styles.input}
+          placeholderTextColor="#9CA3AF"
+          returnKeyType="done"
+        />
+
+        {/* Button */}
+        <TouchableOpacity
+          style={styles.button}
+          onPress={handleLogin}
+        >
+          <Text style={styles.buttonText}>Continue</Text>
+        </TouchableOpacity>
+      </ScrollView>
+    </KeyboardAvoidingView>
   );
 }
 
 /* 🎨 Styles */
 const styles = StyleSheet.create({
   container: {
-    flex: 1,
+    flexGrow: 1,
     backgroundColor: "#FFFFFF",
     padding: 24,
     justifyContent: "center",

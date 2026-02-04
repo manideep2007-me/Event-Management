@@ -11,6 +11,7 @@ import {
 import { SafeAreaView } from "react-native-safe-area-context";
 import { Ionicons } from "@expo/vector-icons";
 import { useRouter } from "expo-router";
+import { useEffect } from "react";
 
 import { useUser } from "../../context/UserContext";
 import { useEvents } from "../../context/EventContext";
@@ -21,9 +22,15 @@ export default function ProfileScreen() {
   const { user, setUser } = useUser();
   const { events } = useEvents();
 
-  /* 🔒 SAFETY GUARD */
+  /* 🔒 AUTHENTICATION CHECK - Moved to useEffect to prevent render-time navigation */
+  useEffect(() => {
+    if (!user) {
+      router.replace("/login");
+    }
+  }, [user, router]);
+
+  // Show loading state while redirecting
   if (!user) {
-    router.replace("/login");
     return null;
   }
 
